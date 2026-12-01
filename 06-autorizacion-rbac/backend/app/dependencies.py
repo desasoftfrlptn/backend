@@ -107,9 +107,15 @@ def require_role(required: Role) -> Callable:
         #    if current_user.role != required:
         #        raise HTTPException(status_code=403, detail=...)
         # ─────────────────────────────────────────────────────────────
+        if current_user.role != required:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="No tenés el rol necesario para esta operación",
+            )
+        # El controlador recibe al usuario autorizado para comprobar tenancy.
         return current_user
-    return checker
 
+    return checker
 
 # ── 3 · Autorización por SCOPE del token (🔓 COMPLETÁS VOS) ────────────────
 
@@ -137,6 +143,7 @@ def require_scope(required: str) -> Callable:
            ("read write"), pensá en dividir con .split().
         4. Devolvé `current_user`.
     """
+
     def checker(
         request: Request,
         current_user: Annotated[User, Depends(get_current_user)],
@@ -148,5 +155,15 @@ def require_scope(required: str) -> Callable:
         #    if required not in token_scope.split():
         #        raise HTTPException(status_code=403, detail=...)
         # ─────────────────────────────────────────────────────────────
+        payload = request.state.token_payload
+        token_scope = payload.get("scope", "")
+
+        # Cada permiso se compara como un valor completo del claim.
+        if not isinstance(token_scope, str) or required not in token_scope.split():
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="El token no tiene el scope necesario para esta operación"
+            )
+
         return current_user
     return checker
