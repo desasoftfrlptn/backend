@@ -28,7 +28,7 @@ Acá viven las 3 dependencias reutilizables que protegen TODOS los endpoints:
          cada request → el cambio de rol es inmediato). El SCOPE es del
          TOKEN (vive en el claim `scope`, lo fijó el login). Por eso
          require_scope lee del token y require_role del usuario.
-      ─────────────────────────────────────────────────────────────────────
+      ────────────────────────────────────────────────────────────────  ─────
 """
 
 from typing import Annotated, Callable
@@ -102,11 +102,9 @@ def require_role(required: Role) -> Callable:
     def checker(
         current_user: Annotated[User, Depends(get_current_user)],
     ) -> User:
-        # ─────────────────────────────────────────────────────────────
-        # 🔓 TU CÓDIGO ACÁ (reemplaza/envolvé el return de abajo):
-        #    if current_user.role != required:
-        #        raise HTTPException(status_code=403, detail=...)
-        # ─────────────────────────────────────────────────────────────
+        # El rol se lee del USUARIO (lo relee de storage en cada request).
+        if current_user.role != required:
+            raise HTTPException(status_code=403, detail="No tenés el rol necesario para esta operación")
         return current_user
     return checker
 
@@ -141,12 +139,14 @@ def require_scope(required: str) -> Callable:
         request: Request,
         current_user: Annotated[User, Depends(get_current_user)],
     ) -> User:
-        # ─────────────────────────────────────────────────────────────
-        # 🔓 TU CÓDIGO ACÁ:
-        #    payload = request.state.token_payload
-        #    token_scope = payload.get("scope", "")
-        #    if required not in token_scope.split():
-        #        raise HTTPException(status_code=403, detail=...)
-        # ─────────────────────────────────────────────────────────────
+        # El scope se lee del TOKEN (lo fijó el login), no del usuario.
+        # .split() porque puede ser "read" o "read write".
+        payload = request.state.token_payload
+        token_scope = payload.get("scope", "")
+        if required not in token_scope.split():
+            raise HTTPException(
+                status_code=403,
+                detail="El token no tiene el scope necesario para esta operación",
+            )
         return current_user
     return checker
