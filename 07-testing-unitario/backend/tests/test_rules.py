@@ -9,6 +9,7 @@ Reglas:
   - Pensá el caso de borde (¿rol vacío? ¿scope vacío?).
   - Corré `uv run pytest` después de cada uno hasta verlo verde.
 """
+import pytest
 
 from app.rules import (
     can_change_role,
@@ -42,10 +43,14 @@ def test_can_manage_users_solo_admin():
     assert can_manage_users("") is False
 
 
-def test_can_delete_solo_admin():
-    assert can_delete("admin") is True
-    assert can_delete("editor") is False
-    assert can_delete("") is False
+@pytest.mark.parametrize("role,esperado", [
+    ("admin", True),
+    ("editor", False),
+    ("viewer", False),
+    ("", False),
+])
+def test_can_delete_por_rol(role, esperado):
+    assert can_delete(role) is esperado
 
 def test_can_edit_dueño_puede():
     assert can_edit(owner_id=10, user_id=10, role="editor") is True
