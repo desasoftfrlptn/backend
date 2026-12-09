@@ -9,6 +9,7 @@ Reglas:
   - Pensá el caso de borde (¿rol vacío? ¿scope vacío?).
   - Corré `uv run pytest` después de cada uno hasta verlo verde.
 """
+import pytest
 
 from app.rules import (
     can_change_role,
@@ -37,22 +38,42 @@ def test_scope_allows_write_solo_read():
 # ── Fase 1 · Completá los TODO ─────────────────────────────────────────────
 
 def test_can_manage_users_solo_admin():
-    # TODO: assert que can_manage_users("admin") es True
-    # TODO: assert que can_manage_users("viewer") es False
-    assert False, "TODO: completá este test"
+    assert can_manage_users("admin") is True
+    assert can_manage_users("viewer") is False
+    assert can_manage_users("") is False
 
 
-def test_can_delete_solo_admin():
-    # TODO: assert que can_delete("admin") es True
-    # TODO: assert que can_delete("editor") es False
-    assert False, "TODO: completá este test"
-
+@pytest.mark.parametrize("role,esperado", [
+    ("admin", True),
+    ("editor", False),
+    ("viewer", False),
+    ("", False),
+])
+def test_can_delete_por_rol(role, esperado):
+    assert can_delete(role) is esperado
 
 def test_can_edit_dueño_puede():
-    # TODO: el dueño (owner_id == user_id) siempre puede editar lo suyo
-    assert False, "TODO: completá este test"
+    assert can_edit(owner_id=10, user_id=10, role="editor") is True
+
+
+def test_can_edit_admin_puede_sobre_ajeno():
+    assert can_edit(owner_id=10, user_id=99, role="admin") is True
 
 
 def test_can_edit_editor_no_puede_sobre_ajeno():
-    # TODO: un editor NO puede editar el documento de otro (owner_id != user_id)
-    assert False, "TODO: completá este test"
+    assert can_edit(owner_id=10, user_id=99, role="editor") is False
+
+def test_scope_allows_write_espacio_al_final():
+    assert scope_allows_write("write ") is True
+
+
+def test_scope_allows_write_mayusculas():
+    assert scope_allows_write("WRITE") is False
+
+
+def test_scope_allows_write_vacio():
+    assert scope_allows_write("") is False
+
+
+def test_can_edit_dueño_con_rol_viewer_puede():
+    assert can_edit(owner_id=7, user_id=7, role="viewer") is True
