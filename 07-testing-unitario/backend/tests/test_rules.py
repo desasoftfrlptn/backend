@@ -62,3 +62,18 @@ def test_can_edit_admin_puede_sobre_ajeno():
 
 def test_can_edit_editor_no_puede_sobre_ajeno():
     assert can_edit(owner_id=10, user_id=99, role="editor") is False
+
+def test_scope_allows_write_espacio_al_final():
+    assert scope_allows_write("write ") is True
+
+
+def test_scope_allows_write_mayusculas():
+    assert scope_allows_write("WRITE") is False
+
+
+def test_scope_allows_write_vacio():
+    assert scope_allows_write("") is False
+
+
+def test_can_edit_dueño_con_rol_viewer_puede():
+    assert can_edit(owner_id=7, user_id=7, role="viewer") is True
