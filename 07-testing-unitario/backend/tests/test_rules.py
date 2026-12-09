@@ -46,3 +46,14 @@ def test_can_delete_solo_admin():
     assert can_delete("admin") is True
     assert can_delete("editor") is False
     assert can_delete("") is False
+
+def test_can_edit_dueño_puede():
+    assert can_edit(owner_id=10, user_id=10, role="editor") is True
+
+
+def test_can_edit_admin_puede_sobre_ajeno():
+    assert can_edit(owner_id=10, user_id=99, role="admin") is True
+
+
+def test_can_edit_editor_no_puede_sobre_ajeno():
+    assert can_edit(owner_id=10, user_id=99, role="editor") is False
